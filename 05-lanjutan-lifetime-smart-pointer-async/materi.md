@@ -37,12 +37,12 @@ struct Kutipan<'a> {
 
 ```mermaid
 flowchart TD
-    Q1{"Butuh tipe rekursif / ukuran\ntidak diketahui saat compile?"} -->|Ya| BOX["Box&lt;T&gt;\n(Pemilik tunggal di Heap)"]
+    Q1{"Butuh tipe rekursif / ukuran\ntidak diketahui saat compile?"} -->|Ya| BOX["Box\n(Pemilik tunggal di Heap)"]
     Q1 -->|Tidak| Q2{"Butuh banyak pemilik\nuntuk 1 data yang sama?"}
-    Q2 -->|Tidak| REF["Pakai referensi biasa\n&amp;T / &amp;mut T"]
+    Q2 -->|Tidak| REF["Pakai referensi biasa\n&T / &mut T"]
     Q2 -->|Ya| Q3{"Dipakai di 1 thread\natau multi-thread?"}
-    Q3 -->|"1 Thread"| RC["Rc&lt;T&gt;\n(+ RefCell&lt;T&gt; jika perlu diubah)"]
-    Q3 -->|"Multi-Thread"| ARC["Arc&lt;T&gt;\n(+ Mutex&lt;T&gt; jika perlu diubah)"]
+    Q3 -->|"1 Thread"| RC["Rc\n(+ RefCell jika perlu diubah)"]
+    Q3 -->|"Multi-Thread"| ARC["Arc\n(+ Mutex jika perlu diubah)"]
 ```
 
 ### A. `Box<T>` untuk Trait Object (`dyn Trait`) & Tipe Rekursif

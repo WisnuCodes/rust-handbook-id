@@ -19,9 +19,9 @@
 
 ```mermaid
 flowchart LR
-    S1["let s1 = String::from(&quot;Halo&quot;)"] -->|"let s2 = s1\n(Ownership PINDAH)"| S2["s2 menjadi Owner baru"]
+    S1["s1 pemilik awal String Halo"] -->|"let s2 = s1 (Ownership PINDAH)"| S2["s2 menjadi Owner baru"]
     S1 -.->|"s1 tidak valid lagi"| ERR["❌ Error jika s1 dipakai"]
-    S2 -->|"Keluar scope `}`"| DROP["Memori otomatis dibersihkan"]
+    S2 -->|"Keluar dari scope"| DROP["Memori otomatis dibersihkan"]
 ```
 
 ### Move vs Copy (Perilaku Assignment di Rust)

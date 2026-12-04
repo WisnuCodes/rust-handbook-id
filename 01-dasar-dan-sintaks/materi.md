@@ -88,9 +88,9 @@ Rust bersifat *statically typed* (seluruh tipe data harus diketahui saat kompila
 flowchart TD
     ROOT["Tipe Data di Rust"] --> SKALAR["1. Skalar (Nilai Tunggal)\nInteger, Float, bool, char, Unit ()"]
     ROOT --> COMP["2. Compound (Gabungan)\nTuple, Array, Slice"]
-    ROOT --> TEKS["3. Teks\n&amp;str, String"]
-    ROOT --> KUSTOM["4. Tipe Kustom &amp; Koleksi\nstruct, enum, Vec, HashMap, Option, Result"]
-    ROOT --> LANJUT["5. Pointer &amp; Khusus\n&amp;T, &amp;mut T, fn(), *const T, Never !"]
+    ROOT --> TEKS["3. Teks\n&str, String"]
+    ROOT --> KUSTOM["4. Tipe Kustom & Koleksi\nstruct, enum, Vec, HashMap, Option, Result"]
+    ROOT --> LANJUT["5. Pointer & Khusus\n&T, &mut T, fn(), *const T, Never !"]
 ```
 
 ---
@@ -254,8 +254,8 @@ fn sapa(nama: &str) {
 
 ```mermaid
 flowchart LR
-    B["Baris Terakhir Blok `{ ... }`"] -->|"Tanpa `;` (Expression)"| R1["Menghasilkan Nilai (Auto-Return)"]
-    B -->|"Pakai `;` (Statement)"| R2["Tidak Menghasilkan Nilai (`()`)"]
+    B["Baris Terakhir Blok"] -->|"Tanpa titik koma ; (Expression)"| R1["Menghasilkan Nilai (Auto-Return)"]
+    B -->|"Pakai titik koma ; (Statement)"| R2["Tidak Menghasilkan Nilai - unit ()"]
 ```
 
 > [!IMPORTANT]

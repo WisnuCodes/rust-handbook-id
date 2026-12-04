@@ -17,8 +17,8 @@ Rust tidak mengenal konsep `null` ataupun pengecualian (*exception*) tersembunyi
 
 ```mermaid
 flowchart TD
-    F["Pemanggilan Fungsi"] -->|"Bisa Kosong"| OPT["Option&lt;T&gt;"]
-    F -->|"Bisa Gagal"| RES["Result&lt;T, E&gt;"]
+    F["Pemanggilan Fungsi"] -->|"Bisa Kosong"| OPT["Option"]
+    F -->|"Bisa Gagal"| RES["Result"]
     OPT -->|"Ada Nilai"| SOME["Some(T)"]
     OPT -->|"Kosong"| NONE["None"]
     RES -->|"Berhasil"| OK["Ok(T)"]

@@ -81,8 +81,8 @@ println!("{}", kali_faktor(5));   // 15
 
 ```mermaid
 flowchart LR
-    K["Koleksi\nVec&lt;T&gt;"] -->|".iter()"| R1["Hasil: &amp;T\n(Pinjam Baca, koleksi utuh)"]
-    K -->|".iter_mut()"| R2["Hasil: &amp;mut T\n(Pinjam Ubah di tempat)"]
+    K["Koleksi Vec"] -->|".iter()"| R1["Hasil: &T\n(Pinjam Baca, koleksi utuh)"]
+    K -->|".iter_mut()"| R2["Hasil: &mut T\n(Pinjam Ubah di tempat)"]
     K -->|".into_iter()"| R3["Hasil: T\n(Pindah Ownership ke iterator)"]
 ```
 

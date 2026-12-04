@@ -36,8 +36,8 @@ fn main() {
 
 ```mermaid
 flowchart LR
-    IN["Input &amp;str"] --> CHK{"Perlu modifikasi teks?"}
-    CHK -->|"Tidak"| B["Cow::Borrowed(&amp;str)\n✅ Zero Allocation!"]
+    IN["Input &str"] --> CHK{"Perlu modifikasi teks?"}
+    CHK -->|"Tidak"| B["Cow::Borrowed(&str)\n✅ Zero Allocation!"]
     CHK -->|"Ya"| O["Cow::Owned(String)\nAlokasi hanya jika perlu"]
 ```
 

@@ -15,15 +15,15 @@
 ```mermaid
 flowchart TD
     START{"Butuh menyimpan apa?"} -->|"Urutan Elemen"| SEQ{"Sering tambah/hapus di DEPAN?"}
-    SEQ -->|"Tidak (hanya di belakang)"| VEC["Vec&lt;T&gt;"]
-    SEQ -->|"Ya (Antrean FIFO / Deque)"| VDEQ["VecDeque&lt;T&gt;"]
+    SEQ -->|"Tidak (hanya di belakang)"| VEC["Vec"]
+    SEQ -->|"Ya (Antrean FIFO / Deque)"| VDEQ["VecDeque"]
     START -->|"Pasangan Key-Value"| MAP{"Perlu key terurut otomatis?"}
-    MAP -->|"Tidak (butuh O(1) cepat)"| HMAP["HashMap&lt;K, V&gt;"]
-    MAP -->|"Ya (butuh .range())"| BMAP["BTreeMap&lt;K, V&gt;"]
+    MAP -->|"Tidak (butuh O(1) cepat)"| HMAP["HashMap"]
+    MAP -->|"Ya (butuh .range())"| BMAP["BTreeMap"]
     START -->|"Himpunan Unik"| SET{"Perlu terurut otomatis?"}
-    SET -->|"Tidak"| HSET["HashSet&lt;T&gt;"]
-    SET -->|"Ya"| BSET["BTreeSet&lt;T&gt;"]
-    START -->|"Selalu ambil nilai terbesar/terkecil"| HEAP["BinaryHeap&lt;T&gt;\n(Priority Queue)"]
+    SET -->|"Tidak"| HSET["HashSet"]
+    SET -->|"Ya"| BSET["BTreeSet"]
+    START -->|"Selalu ambil nilai terbesar/terkecil"| HEAP["BinaryHeap\n(Priority Queue)"]
 ```
 
 ---
