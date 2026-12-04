@@ -3,6 +3,9 @@
 # 🟢 Bab 08: Proses Kompilasi, Komentar, Literal, Konstanta, Operator, & Format Specifier
 
 > [!NOTE]
+> **🔗 Posisi & Keterhubungan Materi:**  
+> Materi kali ini **melanjutkan [Bab 07 (Manipulasi String)](../07-string-slice-dan-manipulasi-teks/materi.md)** sekaligus melengkapi fondasi dari [Bab 01](../01-dasar-dan-sintaks/materi.md). Setelah mendalami teks, kita melengkapi pengetahuan tentang cara kerja kompilasi `rustc`, doc comments (`///`), seluruh bentuk literal angka/string, operator **bitwise**, serta tabel lengkap **format specifier** sebelum masuk ke parsing lanjutan di [Bab 09](../09-pattern-matching-lanjutan-dan-parsing/materi.md).
+>
 > **Target Belajar Bab Ini:**
 > - Memahami cara kerja kompilasi Rust dari kode `.rs` hingga binary native.
 > - Menguasai 4 jenis komentar kode (termasuk doc comments `///` & `//!`).
@@ -36,6 +39,13 @@ flowchart LR
 
 ## 2. Komentar Kode
 
+Selain komentar biasa (`//` dan `/* */`), Rust memiliki **Doc Comments** (`///` dan `//!`) yang sangat istimewa karena bisa langsung diubah menjadi dokumentasi web HTML **dan contoh kode di dalamnya ikut diuji saat menjalankan `cargo test`!**
+
+- **`//`** → komentar 1 baris.
+- **`/* ... */`** → komentar banyak baris (bisa ditaruh di tengah ekspresi).
+- **`///`** → dokumentasi untuk **item tepat di bawahnya** (fungsi, struct, method, enum).
+- **`//!`** → dokumentasi untuk **file/modul pembungkusnya** (ditulis di paling atas `main.rs` atau `lib.rs`).
+
 ```rust
 //! Komentar dokumentasi tingkat modul/crate (`//!`).
 //! Diletakkan di paling atas file `lib.rs` atau `main.rs`.
@@ -57,6 +67,10 @@ flowchart LR
 fn tambah(a: i32, b: i32) -> i32 {
     a + b
 }
+
+fn main() {
+    println!("5 + 3 = {}", tambah(5, 3));
+}
 ```
 > [!TIP]
 > Menjalankan `cargo doc --open` akan mengubah seluruh komentar `///` dan `//!` menjadi halaman web dokumentasi HTML lengkap yang bisa langsung dibuka di browser.
@@ -66,6 +80,7 @@ fn tambah(a: i32, b: i32) -> i32 {
 ## 3. Literal: Angka, Karakter, & String
 
 ### A. Literal Angka (*Numeric Literals*)
+Rust mendukung penulisan angka dalam berbagai basis bilangan (desimal, heksadesimal, oktal, biner) dan pemisah garis bawah `_` agar angka panjang mudah dibaca mata (garis bawah diabaikan sepenuhnya oleh compiler). Kamu juga bisa menempelkan tipe langsung di akhir angka (*type suffix*, misalnya `25u8` atau `3.14_f32`).
 ```rust
 fn main() {
     let desimal = 98_222;          // Basis 10 (pemisah `_` diabaikan compiler)
@@ -85,6 +100,8 @@ fn main() {
 ```
 
 ### B. Literal String (*String & Byte String Literals*)
+- Gunakan **Raw String (`r"..."`)** jika teks banyak memakai backslash `\`, seperti path folder Windows atau pola Regex, agar `\` tidak dianggap karakter khusus.
+- Jika di dalam raw string ada tanda kutip ganda `"`, bungkus dengan **`r#"..."#`** (tambahkan `#` di luar tanda kutip).
 ```rust
 fn main() {
     // 1. String biasa dengan escape sequence (\n, \t, \", \\)
@@ -107,6 +124,10 @@ fn main() {
 
 ## 4. Konstanta: `const` vs `static`
 
+Keduanya menyimpan nilai tetap dengan tipe wajib ditulis eksplisit, tetapi cara kerjanya di memori berbeda:
+- **`const`** seperti *macro teks/nilai*: nilainya disalin (*inlined*) langsung ke setiap baris yang memakainya dan tidak punya satu alamat memori tetap. Pakailah `const` untuk hampir semua konstanta biasa.
+- **`static`** berada di **satu alamat memori tetap** sepanjang program berjalan. Berguna untuk data global besar, singleton (`LazyLock`), atau interoperabilitas FFI. Mengubah `static mut` sangat berbahaya di multi-thread sehingga wajib di dalam blok `unsafe`.
+
 | Aspek | `const` | `static` |
 | :--- | :--- | :--- |
 | **Memori** | Di-inline ke setiap tempat pemakaian | Memiliki 1 alamat memori tetap sepanjang program |
@@ -116,6 +137,10 @@ fn main() {
 ```rust
 const DETIK_PER_JAM: u32 = 3_600;
 static NAMA_APLIKASI: &str = "BelajarRust v1.0";
+
+fn main() {
+    println!("{NAMA_APLIKASI} — 1 jam = {DETIK_PER_JAM} detik");
+}
 ```
 
 ---
@@ -129,6 +154,13 @@ static NAMA_APLIKASI: &str = "BelajarRust v1.0";
 - **Logika:** `&&` (AND), `||` (OR), `!` (NOT) — bersifat *short-circuit*.
 
 ### B. Operator Bitwise (Manipulasi Bit)
+Operator bitwise bekerja langsung pada **bit biner (`0` dan `1`)** dari bilangan integer, bukan pada nilai boolean. Sangat sering dipakai untuk *permission flags* (izin baca/tulis/eksekusi), protokol jaringan, pemrograman embedded, dan manipulasi warna/grafis.
+
+Cara membacanya pada contoh di bawah:
+- `|` (**OR**): menyalakan bit (menggabungkan izin: `READ | WRITE`).
+- `&` (**AND**): mengecek apakah suatu bit sedang menyala (`(izin & WRITE) != 0`).
+- `!` (**NOT**): membalik semua bit (`!WRITE`), lalu digabung `&= !WRITE` untuk mematikan bit tertentu saja.
+
 | Operator | Nama | Contoh (`a = 0b1010`, `b = 0b1100`) | Hasil |
 | :---: | :--- | :--- | :--- |
 | `&` | Bitwise AND | `a & b` | `0b1000` (`8`) |
@@ -156,6 +188,8 @@ fn main() {
 ---
 
 ## 6. Format Specifier Lengkap (`println!` / `format!`)
+
+Di dalam kurung kurawal `{...}`, kamu bisa menambahkan titik dua `:` diikuti aturan format untuk mengatur tampilan angka (biner, hex, jumlah desimal) maupun perataan teks (*padding/alignment*).
 
 | Specifier | Kegunaan | Contoh Input -> Output |
 | :--- | :--- | :--- |

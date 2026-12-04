@@ -3,6 +3,9 @@
 # 🟡 Bank Soal Komprehensif — Level 2: Menengah
 
 > [!NOTE]
+> **🔗 Posisi & Keterhubungan Materi:**  
+> Halaman ini adalah **lanjutan langsung dari [Bank Soal Level 1: Mudah](./level-1-mudah.md)** (merangkum inti [Bab 02](../02-ownership-borrowing-dan-struct/materi.md), [Bab 03](../03-koleksi-closure-dan-iterator/materi.md), [Bab 07](../07-string-slice-dan-manipulasi-teks/materi.md), & [Bab 09](../09-pattern-matching-lanjutan-dan-parsing/materi.md)). Setelah menyelesaikan Level 2, lanjutkan ke [Level 3: Susah](./level-3-susah.md).
+>
 > Kumpulan **8 soal level menengah** untuk melatih algoritma slice, iterator (`chunks`, `windows`), `HashMap`, `HashSet`, `FromStr`, dan Builder Pattern.
 
 **Daftar Progres:**

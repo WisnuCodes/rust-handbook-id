@@ -3,6 +3,9 @@
 # 🟢 Bank Soal Komprehensif — Level 1: Mudah
 
 > [!NOTE]
+> **🔗 Posisi & Keterhubungan Materi:**  
+> Halaman ini adalah **pos evaluasi komprehensif setelah menyelesaikan [Bab 01](../01-dasar-dan-sintaks/materi.md)–[Bab 11](../11-cargo-crates-macro-dan-ekosistem/materi.md)**. Level 1 memfokuskan latihan campuran materi dasar (variabel, operator, kontrol alur, format specifier) sebelum naik ke [Level 2: Menengah](./level-2-menengah.md).
+>
 > Kumpulan **10 soal dasar** untuk memantapkan variabel, tuple, array, operator (termasuk bitwise), percabangan, perulangan, string dasar, dan format specifier.
 
 **Daftar Progres:**

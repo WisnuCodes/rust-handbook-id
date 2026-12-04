@@ -3,6 +3,9 @@
 # 🏆 Bab 06: Proyek Mini & Tantangan Akhir
 
 > [!NOTE]
+> **🔗 Posisi & Keterhubungan Materi:**  
+> Halaman ini adalah **pos uji coba pertama setelah menuntaskan [Bab 01](../01-dasar-dan-sintaks/materi.md) hingga [Bab 05](../05-lanjutan-lifetime-smart-pointer-async/materi.md)**. Sebelum melangkah ke pendalaman string, operator, pattern matching, dan tooling proyek di [Bab 07](../07-string-slice-dan-manipulasi-teks/materi.md)–[Bab 11](../11-cargo-crates-macro-dan-ekosistem/materi.md), gabungkan seluruh ilmu inti tersebut ke dalam 3 proyek mini nyata di bawah ini.
+>
 > Setelah memahami konsep dasar hingga tingkat lanjut, gabungkan seluruh kemampuanmu (**Struct, Enum, Ownership, Iterator, Result, Generics, Trait, dan Collections**) dalam 3 proyek mini bertingkat berikut.
 
 **Daftar Progres:**

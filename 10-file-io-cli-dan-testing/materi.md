@@ -3,6 +3,9 @@
 # 🟡 Bab 10: File I/O, Argumen CLI, dan Unit Testing
 
 > [!NOTE]
+> **🔗 Posisi & Keterhubungan Materi:**  
+> Materi kali ini **melanjutkan [Bab 09 (Pattern Matching & Parsing `FromStr`)](../09-pattern-matching-lanjutan-dan-parsing/materi.md)**. Setelah mampu mem-parsing teks menjadi struct/enum, sekarang kita belajar membaca/menulis file nyata (`std::fs`, `BufReader`), mengambil argumen CLI, dan memverifikasi logika program lewat unit test `#[test]`—sebelum mengenal manajemen proyek Cargo & macro di [Bab 11](../11-cargo-crates-macro-dan-ekosistem/materi.md).
+>
 > **Target Belajar Bab Ini:**
 > - Membaca dan menulis file secara aman & hemat memori (`std::fs`, `OpenOptions`, `BufReader`, `BufWriter`).
 > - Mengelola path file lintas sistem operasi memakai `Path` & `PathBuf`.
@@ -14,6 +17,8 @@
 ## 1. File I/O (`std::fs` dan `std::io`)
 
 ### A. Membaca & Menulis Seluruh File (`std::fs`)
+Semua operasi file berpotensi gagal (misalnya file tidak ada atau tidak punya izin tulis), sehingga semuanya mengembalikan `std::io::Result<T>`. Memakai `fn main() -> io::Result<()>` membuat kita bisa memakai operator `?` langsung di `main()` agar kode tetap ringkas.
+
 Cocok untuk file konfigurasi atau teks berukuran kecil hingga menengah:
 
 ```rust
@@ -52,6 +57,12 @@ fn tulis_log(pesan: &str) -> std::io::Result<()> {
     writeln!(file, "{pesan}")?;
     Ok(())
 }
+
+fn main() -> std::io::Result<()> {
+    tulis_log("Aplikasi dijalankan")?;
+    std::fs::remove_file("app.log")?;
+    Ok(())
+}
 ```
 
 ### C. Membaca File Besar Baris per Baris (`BufReader`)
@@ -75,17 +86,29 @@ fn hitung_baris_error(path: &str) -> io::Result<usize> {
     }
     Ok(jumlah)
 }
+
+fn main() -> io::Result<()> {
+    std::fs::write("tes.log", "INFO ok\nERROR gagal\n")?;
+    println!("Jumlah ERROR: {}", hitung_baris_error("tes.log")?);
+    std::fs::remove_file("tes.log")?;
+    Ok(())
+}
 ```
 
 ### D. `Path` dan `PathBuf` (Aman Lintas OS Windows `\` vs Linux `/`)
+Jangan menggabungkan path folder secara manual dengan string seperti `format!("{dir}\\{file}")` karena pemisah folder di Windows (`\`) berbeda dengan Linux/macOS (`/`).
+- **`PathBuf`** (mirip `String` — bisa diubah dengan `.push(...)`).
+- **`&Path`** (mirip `&str` — pinjaman untuk membaca ekstensi/nama file).
 ```rust
 use std::path::PathBuf;
 
-let mut path = PathBuf::from("data");
-path.push("laporan");
-path.push("2026.csv");
-println!("Ekstensi: {:?}", path.extension()); // Some("csv")
-println!("Nama file: {:?}", path.file_name()); // Some("2026.csv")
+fn main() {
+    let mut path = PathBuf::from("data");
+    path.push("laporan");
+    path.push("2026.csv");
+    println!("Ekstensi: {:?}", path.extension()); // Some("csv")
+    println!("Nama file: {:?}", path.file_name()); // Some("2026.csv")
+}
 ```
 
 ---
@@ -93,7 +116,10 @@ println!("Nama file: {:?}", path.file_name()); // Some("2026.csv")
 ## 2. Input Terminal: `env::args` & `io::stdin`
 
 ### A. Argumen Command Line (`std::env::args`)
-Elemen pertama `args[0]` selalu berisi path/nama program yang dijalankan:
+Saat menjalankan `cargo run -- Budi`, argumen dari terminal bisa dibaca lewat `std::env::args()`.
+- Elemen pertama `args[0]` selalu berisi path/nama program yang dijalankan.
+- Argumen dari user dimulai dari **`args[1]`**, sehingga kita wajib mengecek `args.len() < 2` dulu agar tidak *panic* (*index out of bounds*)!
+- Gunakan **`eprintln!`** untuk mencetak pesan error ke `stderr` agar tidak tercampur dengan output utama (`stdout`).
 ```rust
 use std::env;
 
@@ -108,6 +134,8 @@ fn main() {
 ```
 
 ### B. Input Interaktif dari Keyboard (`stdin`)
+Kenapa di bawah ada `io::stdout().flush().unwrap()`? Karena `print!` (tanpa `ln`) biasanya menahan teks di *buffer* sampai muncul baris baru `\n`. Tanpa `.flush()`, prompt `"Masukkan nama Anda: "` bisa tidak muncul sebelum user menekan Enter!
+Dan karena `read_line(&mut input)` ikut menyertakan karakter Enter (`\n` / `\r\n`) di akhir string, kita membersihkannya dengan **`.trim()`**.
 ```rust
 use std::io::{self, Write};
 
@@ -119,6 +147,11 @@ fn tanya(prompt: &str) -> String {
     io::stdin().read_line(&mut input).expect("Gagal membaca input");
     input.trim().to_string()
 }
+
+fn main() {
+    let nama = tanya("Masukkan nama Anda: ");
+    println!("Halo, {nama}!");
+}
 ```
 
 ---
@@ -126,6 +159,13 @@ fn tanya(prompt: &str) -> String {
 ## 3. Unit Testing Bawaan Rust (`cargo test`)
 
 Rust memiliki sistem pengujian terintegrasi langsung tanpa perlu menginstall library test eksternal.
+- **`#[cfg(test)]`** memberi tahu compiler agar modul `tests` **hanya dikompilasi saat menjalankan `cargo test`** (tidak membesarkan ukuran file build produksi).
+- **`use super::*;`** mengimpor semua fungsi dari modul induk (termasuk fungsi private!) agar bisa diuji.
+- Macro assertion utama:
+  - `assert!(kondisi)` → lulus jika `true`
+  - `assert_eq!(kiri, kanan)` → lulus jika sama (dan mencetak keduanya jika gagal)
+  - `assert_ne!(kiri, kanan)` → lulus jika berbeda
+  - `#[should_panic(expected = "...")]` → test justru dianggap lulus jika fungsi memicu `panic!` yang pesannya sesuai.
 
 ```rust
 pub fn bagi(a: i32, b: i32) -> i32 {
@@ -133,6 +173,10 @@ pub fn bagi(a: i32, b: i32) -> i32 {
         panic!("Tidak bisa membagi dengan nol!");
     }
     a / b
+}
+
+fn main() {
+    println!("10 / 2 = {}", bagi(10, 2));
 }
 
 // Modul test hanya dikompilasi saat menjalankan `cargo test`

@@ -3,6 +3,9 @@
 # 🟡 Bab 03: Koleksi, Closure, dan Daftar Lengkap Semua Fungsi Iterator
 
 > [!NOTE]
+> **🔗 Posisi & Keterhubungan Materi:**  
+> Materi kali ini merupakan **lanjutan dari [Bab 02 (Ownership, Borrowing, Struct & Enum)](../02-ownership-borrowing-dan-struct/materi.md)**. Berbekal aturan kepemilikan dan peminjaman (`&T` / `&mut T`), sekarang kamu akan mempelajari cara menyimpan dan memproses kumpulan data secara idiomatis memakai **`Vec`, `HashMap`, `Closure`, dan seluruh fungsi `Iterator`**—yang nantinya dipadukan dengan penanganan error & abstraksi di [Bab 04](../04-error-handling-generics-dan-trait/materi.md).
+>
 > **Target Belajar Bab Ini:**
 > - Menguasai koleksi utama (`Vec`, `HashMap`, `HashSet`) beserta cara kerja `Entry` API.
 > - Memahami `Closure` dan perbedaan trait `Fn`, `FnMut`, `FnOnce`.
@@ -13,42 +16,61 @@
 ## 1. Koleksi Utama di Rust (`std::collections`)
 
 ### A. `Vec<T>` (Vector — Daftar Dinamis)
-Disimpan di Heap, ukurannya bisa bertambah/berkurang kapan saja:
-```rust
-let mut angka = vec![10, 20, 30];
-angka.push(40);             // Menambah di akhir -> [10, 20, 30, 40]
-let terakhir = angka.pop(); // Mengambil & menghapus elemen terakhir -> Some(40)
+Berbeda dengan array `[T; N]` yang panjangnya mati dan disimpan di Stack, `Vec<T>` menyimpan elemennya di Heap sehingga panjangnya bisa bertambah atau berkurang kapan saja.
 
-// Akses aman (tidak panic jika index di luar batas):
-println!("{:?}", angka.get(1));   // Some(&20)
-println!("{:?}", angka.get(99));  // None
+- Pakai `vec![...]` untuk membuat `Vec` dengan nilai awal, atau `Vec::new()` untuk vector kosong.
+- Hati-hati saat mengakses indeks: `angka[99]` akan membuat program **panic (crash)** jika di luar batas, sedangkan `angka.get(99)` mengembalikan `Option<&T>` (`Some(&nilai)` atau `None`) yang jauh lebih aman!
+
+```rust
+fn main() {
+    let mut angka = vec![10, 20, 30];
+    angka.push(40);             // Menambah di akhir -> [10, 20, 30, 40]
+    let terakhir = angka.pop(); // Mengambil & menghapus elemen terakhir -> Some(40)
+    println!("Terakhir: {:?}", terakhir);
+
+    // Akses aman (tidak panic jika index di luar batas):
+    println!("{:?}", angka.get(1));   // Some(&20)
+    println!("{:?}", angka.get(99));  // None
+}
 ```
 
 ### B. `HashMap<K, V>` (Peta Key-Value)
+`HashMap` menyimpan pasangan kunci-nilai (*key-value*), seperti `dict` di Python atau `Object`/`Map` di JavaScript.
+- Pencarian berdasarkan key sangat cepat rata-rata $O(1)$, namun **urutannya acak** (tidak dijamin urut sesuai urutan masuk).
+- Perhatikan pattern **`.entry(key).or_insert(nilai_awal)`**: ini cara idiomatik di Rust untuk menulis *"jika key belum ada, masukkan nilai awal; setelah itu ubah nilainya"*. Method `.or_insert()` mengembalikan `&mut V`, jadi kita pakai tanda `*` (*dereference*) di depan untuk mengubah angka di dalamnya (`*... += 5`).
+
 ```rust
 use std::collections::HashMap;
 
-let mut stok: HashMap<String, i32> = HashMap::new();
-stok.insert("Apel".to_string(), 15);
-stok.insert("Jeruk".to_string(), 8);
+fn main() {
+    let mut stok: HashMap<String, i32> = HashMap::new();
+    stok.insert("Apel".to_string(), 15);
+    stok.insert("Jeruk".to_string(), 8);
 
-// Membaca dengan aman (mengembalikan Option<&V>)
-let jml_apel = stok.get("Apel").copied().unwrap_or(0); // 15
+    // Membaca dengan aman (mengembalikan Option<&V>)
+    // .copied() mengubah Option<&i32> menjadi Option<i32>, lalu .unwrap_or(0) memberi nilai default
+    let jml_apel = stok.get("Apel").copied().unwrap_or(0); // 15
 
-// Pattern `.entry()`: jika "Mangga" belum ada masukkan 0, lalu tambah 5
-*stok.entry("Mangga".to_string()).or_insert(0) += 5;
+    // Pattern `.entry()`: jika "Mangga" belum ada masukkan 0, lalu tambah 5
+    *stok.entry("Mangga".to_string()).or_insert(0) += 5;
+    println!("Apel: {jml_apel}, Semua stok: {:?}", stok);
+}
 ```
 
 ### C. `HashSet<T>` (Himpunan Nilai Unik)
+`HashSet` mirip `HashMap` tetapi hanya menyimpan *key* tanpa *value*. Cocok untuk menyimpan daftar unik (misal tag, ID yang sudah dikunjungi, atau cek duplikat dengan cepat).
+
 ```rust
 use std::collections::HashSet;
 
-let mut tag = HashSet::new();
-tag.insert("rust");
-tag.insert("backend");
-tag.insert("rust"); // Diabaikan karena sudah ada, mengembalikan false
+fn main() {
+    let mut tag = HashSet::new();
+    tag.insert("rust");
+    tag.insert("backend");
+    tag.insert("rust"); // Diabaikan karena sudah ada, mengembalikan false
 
-println!("Ada 'rust'? {}", tag.contains("rust")); // true
+    println!("Ada 'rust'? {}", tag.contains("rust")); // true
+}
 ```
 
 *(Untuk daftar lengkap seluruh method `Vec`, `VecDeque`, `HashMap`, `BTreeMap`, `HashSet`, `BTreeSet`, dan `BinaryHeap`, lihat [Bab 13](../13-semua-method-koleksi-dan-struktur-data/materi.md).)*
@@ -57,27 +79,39 @@ println!("Ada 'rust'? {}", tag.contains("rust")); // true
 
 ## 2. Closure (Fungsi Anonim & `Fn` / `FnMut` / `FnOnce`)
 
-Closure adalah fungsi anonim yang bisa disimpan ke variabel atau dikirim ke iterator. Parameter ditulis di antara garis tegak `|...|`:
+**Closure** adalah fungsi tanpa nama yang bisa kamu simpan di variabel atau kirim langsung sebagai argumen ke method seperti `.map()` dan `.filter()`. Kelebihan utama closure dibanding `fn` biasa adalah **closure bisa menangkap (*capture*) variabel dari lingkungan di sekitarnya**.
+
+Parameter closure ditulis di antara dua garis tegak `|param1, param2|`. Jika tubuhnya hanya 1 ekspresi, kurung kurawal `{ ... }` boleh dihilangkan.
 
 ```rust
-let kali_dua = |x: i32| x * 2;
-let tambah = |a, b| a + b; // Tipe otomatis ditebak saat pertama kali dipakai
+fn main() {
+    let kali_dua = |x: i32| x * 2;
+    let tambah = |a, b| a + b; // Tipe otomatis ditebak compiler saat pertama kali dipakai!
 
-let faktor = 3;
-let kali_faktor = |x| x * faktor; // Menangkap variabel di sekitarnya secara otomatis
-println!("{}", kali_faktor(5));   // 15
+    let faktor = 3;
+    let kali_faktor = |x| x * faktor; // Menangkap `faktor` dari luar secara otomatis
+    println!("{} | {} | {}", kali_dua(4), tambah(2, 3), kali_faktor(5)); // 8 | 5 | 15
+}
 ```
 
-**3 Trait Closure di Rust:**
-| Trait | Cara Menangkap Variabel Luar | Berapa Kali Bisa Dipanggil? |
-| :--- | :--- | :--- |
-| **`FnOnce`** | Mengambil *ownership* (move) | Tepat 1 kali |
-| **`FnMut`** | Meminjam mutable (`&mut`) — bisa mengubah | Berkali-kali (butuh akses eksklusif) |
-| **`Fn`** | Hanya membaca (`&`) | Berkali-kali (bahkan paralel) |
+### Memahami 3 Trait Closure (`Fn`, `FnMut`, `FnOnce`)
+Saat mengirim closure ke sebuah fungsi/thread, Rust membedakan closure berdasarkan **bagaimana ia memakai variabel luar yang ditangkapnya**:
+
+| Trait | Cara Menangkap Variabel Luar | Berapa Kali Bisa Dipanggil? | Contoh Kasus |
+| :--- | :--- | :--- | :--- |
+| **`Fn`** | Hanya meminjam baca (`&`) | Berkali-kali (bahkan paralel) | `\|x\| x * faktor` |
+| **`FnMut`** | Meminjam mutable (`&mut`) — bisa mengubah variabel luar | Berkali-kali (butuh `mut` pada variabel closure) | `let mut hitung = 0; \|\| { hitung += 1; }` |
+| **`FnOnce`** | Mengambil *ownership* (`move` / membuang variabel luar) | Tepat **1 kali** | `let s = String::new(); \|\| drop(s)` |
+
+> [!TIP]
+> **Kenapa muncul error `closure may outlive the current function`?**
+> Biasanya terjadi saat mengirim closure ke `thread::spawn`. Tambahkan kata kunci **`move`** di depan closure (`move || { ... }`) agar closure mengambil alih kepemilikan variabel yang dipakai sehingga aman dibawa ke thread lain.
 
 ---
 
 ## 3. Cara Kerja Iterator (`.iter()` vs `.iter_mut()` vs `.into_iter()`)
+
+Di Rust, kamu **tidak langsung** memanggil `.map()` atau `.filter()` pada `Vec` atau array — kamu harus mengubahnya menjadi **Iterator** dulu. Pilih salah satu dari 3 pintu masuk berikut sesuai kebutuhan ownership:
 
 ```mermaid
 flowchart LR
@@ -86,9 +120,18 @@ flowchart LR
     K -->|".into_iter()"| R3["Hasil: T\n(Pindah Ownership ke iterator)"]
 ```
 
+**Kenapa di `.filter()` atau `.find()` sering ditulis `|&&x|` atau `|&x|`?**
+1. `vec![1, 2, 3].iter()` menghasilkan item bertipe **`&i32`** (referensi).
+2. Method `.filter(|item| ...)` **meminjam lagi** item tersebut agar tidak habis dimakan closure, sehingga tipe `item` menjadi **`&&i32`**.
+3. Dengan menulis pola **`|&&x|`**, kita langsung membongkar dua lapis `&` menjadi nilai `i32` biasa!
+4. **Cara yang lebih bersih:** tambahkan `.copied()` (untuk tipe angka/Copy) atau `.cloned()` (untuk `String`/struct) di depan rantai: `angka.iter().copied().filter(|&x| x > 1)`.
+
 > [!IMPORTANT]
 > **Sifat *Lazy* (Malas) pada Iterator:**
-> *Iterator Adapter* (`.map()`, `.filter()`, `.take()`, dll.) **tidak melakukan komputasi apa pun** sampai ada *Consumer* (`.collect()`, `.sum()`, `.find()`, `.for_each()`, `.count()`, atau `for`) yang menarik nilainya! Itulah sebabnya merangkai banyak `.filter().map()` di Rust sangat cepat karena tidak membuat `Vec` sementara di setiap langkah.
+> *Iterator Adapter* (`.map()`, `.filter()`, `.take()`, dll.) **tidak melakukan komputasi apa pun** sampai ada *Consumer* (`.collect()`, `.sum()`, `.find()`, `.for_each()`, `.count()`, atau `for`) yang menarik nilainya!
+> Itulah sebabnya merangkai banyak `.filter().map()` di Rust secepat loop manual (`for`), karena **tidak membuat `Vec` sementara di setiap langkah**.
+>
+> **Tips `.collect()`:** Karena `.collect()` bisa menghasilkan banyak tipe (`Vec`, `HashSet`, `String`, bahkan `Result`), compiler butuh tahu target tipenya — tulis di tipe variabel (`let v: Vec<i32> = ...`) atau pakai *turbofish* (`...collect::<Vec<_>>()`).
 
 ---
 
@@ -213,9 +256,11 @@ fn main() {
 
 ### A. `.collect::<Result<Vec<T>, E>>()` — Validasi Sekaligus!
 ```rust
-let teks = ["10", "20", "abc", "40"];
-let hasil: Result<Vec<i32>, _> = teks.iter().map(|s| s.parse::<i32>()).collect();
-println!("{:?}", hasil); // Err(ParseIntError ...) — langsung berhenti di "abc"!
+fn main() {
+    let teks = ["10", "20", "abc", "40"];
+    let hasil: Result<Vec<i32>, _> = teks.iter().map(|s| s.parse::<i32>()).collect();
+    println!("{:?}", hasil); // Err(ParseIntError ...) — langsung berhenti di "abc"!
+}
 ```
 
 ### B. `.scan()`, `.unzip()`, dan `.reduce()`

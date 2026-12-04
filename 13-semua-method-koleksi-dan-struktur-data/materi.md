@@ -3,6 +3,9 @@
 # 🟡 Bab 13: Referensi Lengkap Semua Struktur Data & Method Koleksi (`std::collections`)
 
 > [!NOTE]
+> **🔗 Posisi & Keterhubungan Materi:**  
+> Materi kali ini **melanjutkan jalur setelah evaluasi [Bab 12](../12-bank-soal-komprehensif/level-1-mudah.md)** dengan memperdalam pengenalan `Vec`/`HashMap`/`HashSet` dari [Bab 03](../03-koleksi-closure-dan-iterator/materi.md). Kamu akan menguasai *seluruh* struktur data standar (`VecDeque`, `BTreeMap`, `BTreeSet`, `BinaryHeap`) dan kompleksitasnya sebelum mendalami trait-trait standar `std` di [Bab 14](../14-trait-standar-dan-operator-overloading/materi.md).
+>
 > **Target Belajar Bab Ini:**
 > - Memilih struktur data `std::collections` yang paling tepat & cepat sesuai kebutuhan masalah.
 > - Menguasai seluruh method manipulasi `Vec`, `VecDeque`, `HashMap`, `BTreeMap`, `HashSet`, `BTreeSet`, dan `BinaryHeap`.
@@ -29,6 +32,13 @@ flowchart TD
 ---
 
 ## 1. `Vec<T>` — Daftar Dinamis Berurutan
+
+`Vec<T>` adalah struktur data yang paling sering dipakai di Rust. Elemennya disimpan bersebelahan di Heap (*contiguous memory*), sehingga membaca elemen ke-`i` sangat cepat ($O(1)$) dan ramah CPU *cache*.
+
+**Tips performa penting:**
+- Jika kamu sudah tahu kira-kira butuh 1.000 elemen, buat dengan `Vec::with_capacity(1000)` agar `Vec` tidak perlu memindahkan memori berkali-kali saat kapasitasnya penuh.
+- Jika urutan tidak penting saat menghapus elemen di tengah, pakai `.swap_remove(idx)` ($O(1)$) daripada `.remove(idx)` ($O(n)$).
+- Ingat: `.dedup()` hanya menghapus duplikat yang **bersebelahan**, jadi panggil `.sort()` dulu sebelum `.dedup()` jika ingin semua duplikat hilang!
 
 | Method | Kompleksitas | Penjelasan & Contoh |
 | :--- | :---: | :--- |
@@ -60,6 +70,8 @@ fn main() {
 ---
 
 ## 2. `VecDeque<T>` — Antrean Dua Arah (*Queue / Deque*)
+
+Pada `Vec`, menambah/menghapus elemen di depan (`insert(0, x)` / `remove(0)`) itu lambat ($O(n)$) karena seluruh elemen di belakangnya harus digeser! Jika kamu butuh **antrean FIFO** (*First-In, First-Out*) atau sering menambah/menghapus dari depan **dan** belakang (misal BFS, antrean tugas, *sliding buffer*), gunakan **`VecDeque<T>`** (*ring buffer*) yang butuh $O(1)$ di kedua ujungnya.
 
 | Method | Kompleksitas | Kegunaan |
 | :--- | :---: | :--- |
@@ -125,6 +137,12 @@ fn main() {
 
 ## 4. `HashSet<T>` & `BTreeSet<T>` — Operasi Himpunan Matematika
 
+Seperti halnya `HashMap` vs `BTreeMap`:
+- **`HashSet<T>`** cepat ($O(1)$ rata-rata), urutan acak.
+- **`BTreeSet<T>`** selalu terurut otomatis ($O(\log n)$), mendukung `.range(..)`.
+
+Keduanya menyediakan operasi himpunan matematika yang menghasilkan iterator referensi (`&T`), sehingga kamu bisa menggabungkannya atau mengumpulkannya dengan `.copied().collect()`:
+
 | Method | Arti |
 | :--- | :--- |
 | `a.union(&b)` | Gabungan elemen A dan B ($A \cup B$) |
@@ -133,9 +151,24 @@ fn main() {
 | `a.symmetric_difference(&b)` | Elemen yang hanya ada di salah satu ($A \triangle B$) |
 | `a.is_subset(&b)` / `a.is_superset(&b)` / `a.is_disjoint(&b)` | Cek himpunan bagian / superhimpunan / saling lepas |
 
+```rust
+use std::collections::HashSet;
+
+fn main() {
+    let kelas_a = HashSet::from(["Ani", "Budi", "Citra"]);
+    let kelas_b = HashSet::from(["Budi", "Deni"]);
+
+    let irisan: Vec<&&str> = kelas_a.intersection(&kelas_b).collect();
+    let hanya_a: Vec<&&str> = kelas_a.difference(&kelas_b).collect();
+    println!("Ikut keduanya: {:?}, Hanya A: {:?}", irisan, hanya_a);
+}
+```
+
 ---
 
 ## 5. `BinaryHeap<T>` — Priority Queue (*Max-Heap* & *Min-Heap*)
+
+Gunakan `BinaryHeap` ketika kamu selalu ingin mengambil elemen dengan **prioritas tertinggi** ($O(\log n)$ push/pop, $O(1)$ intip puncak dengan `.peek()`), tanpa harus mengurutkan ulang seluruh daftar setiap kali data baru masuk (seperti antrean IGD rumah sakit atau algoritma Dijkstra).
 
 `BinaryHeap` secara bawaan adalah **Max-Heap** (nilai terbesar keluar duluan). Untuk **Min-Heap** (nilai terkecil keluar duluan), bungkus elemen menggunakan **`std::cmp::Reverse`**:
 

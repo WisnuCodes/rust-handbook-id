@@ -3,6 +3,9 @@
 # 🔴 Bank Soal Komprehensif — Level 3: Susah
 
 > [!NOTE]
+> **🔗 Posisi & Keterhubungan Materi:**  
+> Halaman ini adalah **lanjutan dari [Bank Soal Level 2: Menengah](./level-2-menengah.md)** sekaligus penutup evaluasi Bab 01–11 (mencakup iterator kustom, algoritma stack, `Rc<RefCell>`, lifetime, & thread dari [Bab 05](../05-lanjutan-lifetime-smart-pointer-async/materi.md)). Setelah tuntas, lanjutkan pendalaman struktur data `std::collections` di [Bab 13](../13-semua-method-koleksi-dan-struktur-data/materi.md).
+>
 > Kumpulan **6 soal tingkat lanjut** mencakup custom `Iterator`, Generics + Closure, algoritma Stack, `Rc<RefCell<...>>`, Lifetime zero-copy, dan `std::thread::scope`.
 
 **Daftar Progres:**

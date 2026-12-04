@@ -3,6 +3,9 @@
 # 🟢 Bab 01: Dasar dan Sintaks Rust
 
 > [!NOTE]
+> **🔗 Posisi & Keterhubungan Materi:**  
+> Bab ini adalah **langkah pertama kurikulum belajar Rust** (setelah melihat ringkasan sintaks di [Bab 00 Cheatsheet](../00-cheatsheet-sintaks-dan-fungsi-rust.md)). Di sini kita membangun fondasi penulisan kode Rust—variabel, tipe data, fungsi, dan kontrol alur—yang menjadi bekal wajib sebelum memahami sistem memori **Ownership & Borrowing** di [Bab 02](../02-ownership-borrowing-dan-struct/materi.md).
+>
 > **Target Belajar Bab Ini:**
 > - Memahami struktur program Rust (`fn main`) dan penggunaan macro `println!`.
 > - Mengerti konsep variabel *immutable* (`let`), *mutable* (`let mut`), `const`, dan *shadowing*.
@@ -12,7 +15,7 @@
 
 ## 1. Program Pertama & Macro `println!`
 
-Setiap aplikasi Rust yang bisa dijalankan selalu dimulai dari fungsi `main()`:
+Setiap aplikasi Rust yang bisa dijalankan (*executable*) selalu dimulai dari fungsi **`fn main()`**. Jika tidak ada `fn main()`, compiler (`rustc` atau `cargo run`) akan menolak dengan error `main function not found`.
 
 ```rust
 fn main() {
@@ -34,8 +37,10 @@ fn main() {
 > Tanda seru `!` menandakan bahwa `println!` adalah sebuah **macro**, bukan fungsi biasa. Macro memungkinkan jumlah argumen yang fleksibel dan dicek formatnya saat kompilasi!
 > Untuk mencetak struktur data (array, tuple, vector) saat debugging, gunakan `{:?}` atau `{:#?}`:
 > ```rust
-> let angka = [1, 2, 3];
-> println!("{:?}", angka); // Output: [1, 2, 3]
+> fn main() {
+>     let angka = [1, 2, 3];
+>     println!("{:?}", angka); // Output: [1, 2, 3]
+> }
 > ```
 
 ---
@@ -43,7 +48,9 @@ fn main() {
 ## 2. Variabel: `let`, `mut`, `const`, dan Shadowing
 
 ### A. Immutable by Default (`let` vs `let mut`)
-Di Rust, **semua variabel `let` secara bawaan tidak dapat diubah** (*immutable*). Pendekatan ini membuat program lebih aman karena nilai variabel tidak akan berubah secara tidak sengaja. Jika kamu memang perlu mengubah nilainya, tambahkan kata kunci `mut`:
+Di bahasa lain (seperti Python, JavaScript, atau C++), variabel biasanya bebas diubah kapan saja. Di Rust, **semua variabel `let` secara bawaan terkunci (*immutable* — tidak bisa diubah)**.
+
+Kenapa dibuat seperti ini? Supaya saat membaca program besar, kamu langsung tahu mana data yang aman (tidak berubah di tengah jalan) dan mana data yang memang sengaja diubah. Jika perlu mengubah nilainya, tambahkan kata kunci **`mut`** (*mutable*):
 
 ```rust
 fn main() {
@@ -51,20 +58,25 @@ fn main() {
     // skor_awal = 200; // ❌ ERROR compile: cannot assign twice to immutable variable
 
     let mut nyawa = 3;
+    println!("Nyawa awal: {nyawa}");
     nyawa = 2;          // ✅ OK! Karena dideklarasikan dengan `let mut`
     println!("Sisa nyawa: {nyawa}, skor awal: {skor_awal}");
 }
 ```
 
 ### B. Konstanta (`const`)
-Konstanta nilainya tetap selamanya dan harus sudah diketahui saat kompilasi. **Tipe data wajib ditulis eksplisit**:
+Berbeda dengan `let` biasa, `const` adalah nilai tetap mutlak yang **sudah harus bisa dihitung saat kompilasi** (tidak boleh berasal dari input user atau hasil fungsi runtime). Nama konstanta ditulis dengan `HURUF_KAPITAL_SEMUA`, **tipe data wajib ditulis eksplisit**, dan tidak boleh memakai `mut`:
 ```rust
 const PAJAK_PPN: f64 = 0.11;
 const BATAS_MAKSIMAL: u32 = 1_000; // Garis bawah `_` membantu membaca angka besar
+
+fn main() {
+    println!("PPN: {PAJAK_PPN}, Batas: {BATAS_MAKSIMAL}");
+}
 ```
 
 ### C. Shadowing (Mendeklarasikan Ulang Nama yang Sama)
-Kamu boleh menulis `let` lagi dengan nama variabel yang sama. Berbeda dengan `mut`, *shadowing* **membuat variabel baru** sehingga **tipe datanya pun boleh berubah**:
+Kamu boleh menulis `let` lagi dengan nama variabel yang sama. Berbeda dengan `mut`, *shadowing* **benar-benar membuat variabel baru** (variabel lama tertutupi) sehingga **tipe datanya pun boleh berubah** dan hasil akhirnya tetap *immutable*:
 
 ```rust
 fn main() {
@@ -139,30 +151,39 @@ Menggunakan standar IEEE-754:
 | **`f64`** | 64-bit (8 byte) | Double-precision (~15–17 digit desimal signifikan) | **Ya (Default)** |
 
 ```rust
-let pi = 3.1415926535;      // Otomatis f64
-let berat: f32 = 65.5;      // Eksplisit f32
-let tak_hingga = f64::INFINITY;
-let bukan_angka = f64::NAN;
+fn main() {
+    let pi = 3.1415926535;      // Otomatis f64
+    let berat: f32 = 65.5;      // Eksplisit f32
+    let tak_hingga = f64::INFINITY;
+    let bukan_angka = f64::NAN;
+    println!("pi = {pi}, berat = {berat}, inf = {tak_hingga}, nan = {bukan_angka}");
+}
 ```
 
 #### 3) Boolean (`bool`)
 Berukuran 1 byte, hanya punya dua nilai: `true` atau `false`.
 ```rust
-let sudah_login = true;
-let adalah_admin: bool = false;
-// Catatan: Di Rust angka 1 atau 0 TIDAK otomatis dianggap bool (`if 1` akan ERROR!)
+fn main() {
+    let sudah_login = true;
+    let adalah_admin: bool = false;
+    println!("Login: {sudah_login}, Admin: {adalah_admin}");
+    // Catatan: Di Rust angka 1 atau 0 TIDAK otomatis dianggap bool (`if 1` akan ERROR!)
+}
 ```
 
 #### 4) Character (`char`)
 Berukuran **4 byte** dan merepresentasikan **Unicode Scalar Value**, ditulis dengan **petik tunggal `' '`**:
 ```rust
-let huruf: char = 'A';
-let aksen: char = 'é';
-let kanji: char = '日';
-let emoji: char = '🦀';
+fn main() {
+    let huruf: char = 'A';
+    let aksen: char = 'é';
+    let kanji: char = '日';
+    let emoji: char = '🦀';
 
-// Method bawaan yang berguna pada `char`:
-println!("Huruf? {}, Angka? {}, Kapital: {}", huruf.is_alphabetic(), '9'.is_numeric(), 'a'.to_ascii_uppercase());
+    println!("{huruf} {aksen} {kanji} {emoji}");
+    // Method bawaan yang berguna pada `char`:
+    println!("Huruf? {}, Angka? {}, Kapital: {}", huruf.is_alphabetic(), '9'.is_numeric(), 'a'.to_ascii_uppercase());
+}
 ```
 
 #### 5) Unit Type (`()`)
@@ -170,6 +191,10 @@ Tipe khusus yang hanya memiliki satu nilai yaitu `()` (ukuran 0 byte). Digunakan
 ```rust
 fn cetak_garis() -> () { // Biasanya `-> ()` cukup tidak ditulis
     println!("----------");
+}
+
+fn main() {
+    cetak_garis();
 }
 ```
 
@@ -180,29 +205,37 @@ fn cetak_garis() -> () { // Biasanya `-> ()` cukup tidak ditulis
 #### 1) Tuple `(T1, T2, ...)`
 Mengelompokkan beberapa nilai yang **tipenya boleh berbeda**. Panjangnya tetap setelah dideklarasikan.
 ```rust
-let user: (&str, u8, bool) = ("Ani", 22, true);
+fn main() {
+    let user: (&str, u8, bool) = ("Ani", 22, true);
 
-// Cara 1: Membongkar isi tuple (Destructuring)
-let (nama, umur, aktif) = user;
+    // Cara 1: Membongkar isi tuple (Destructuring)
+    let (nama, umur, aktif) = user;
 
-// Cara 2: Mengakses dengan titik + indeks (mulai dari 0)
-println!("Nama: {}, Umur: {}, Aktif: {}", user.0, user.1, aktif);
+    // Cara 2: Mengakses dengan titik + indeks (mulai dari 0)
+    println!("Nama: {}, Umur: {}, Aktif: {}", user.0, user.1, aktif);
+    println!("Destructured: {nama} ({umur})");
+}
 ```
 
 #### 2) Array `[T; N]`
 Semua elemen **harus bertipe sama** (`T`), panjangnya **tetap** (`N`), dan disimpan bersebelahan di Stack:
 ```rust
-let nilai: [i32; 4] = [80, 90, 85, 95];
-let nol_lima_kali = [0; 5]; // Membuat [0, 0, 0, 0, 0]
-println!("Elemen pertama: {}, panjang: {}", nilai[0], nilai.len());
+fn main() {
+    let nilai: [i32; 4] = [80, 90, 85, 95];
+    let nol_lima_kali = [0; 5]; // Membuat [0, 0, 0, 0, 0]
+    println!("Elemen pertama: {}, panjang: {}, nol: {:?}", nilai[0], nilai.len(), nol_lima_kali);
+}
 ```
 *(Jika membutuhkan daftar yang panjangnya bisa bertambah/berkurang secara dinamis saat runtime, gunakan `Vec<T>` yang dibahas di [Bab 03](../03-koleksi-closure-dan-iterator/materi.md).)*
 
 #### 3) Slice (`&[T]` dan `&str`)
 Referensi ke sebagian (atau seluruh) elemen dari Array, Vector, atau String tanpa menyalin data:
 ```rust
-let angka = [10, 20, 30, 40, 50];
-let irisan: &[i32] = &angka[1..4]; // [20, 30, 40]
+fn main() {
+    let angka = [10, 20, 30, 40, 50];
+    let irisan: &[i32] = &angka[1..4]; // [20, 30, 40]
+    println!("Irisan: {:?}", irisan);
+}
 ```
 
 ---
@@ -212,12 +245,14 @@ let irisan: &[i32] = &angka[1..4]; // [20, 30, 40]
 Rust **tidak pernah melakukan konversi tipe angka secara otomatis** (implisit). Menjumlahkan `i32 + f64` atau `u8 + u32` akan ditolak compiler. Kamu harus melakukan konversi secara eksplisit memakai kata kunci **`as`** (atau `.into()` / `TryFrom` untuk konversi aman):
 
 ```rust
-let bulat: i32 = 10;
-let desimal: f64 = 2.5;
+fn main() {
+    let bulat: i32 = 10;
+    let desimal: f64 = 2.5;
 
-let jumlah = (bulat as f64) + desimal; // 12.5
-let dibulatkan = 3.99_f64 as i32;      // 3 (bagian desimal dipotong!)
-println!("{jumlah}, {dibulatkan}");
+    let jumlah = (bulat as f64) + desimal; // 12.5
+    let dibulatkan = 3.99_f64 as i32;      // 3 (bagian desimal dipotong!)
+    println!("{jumlah}, {dibulatkan}");
+}
 ```
 
 ---
@@ -240,7 +275,10 @@ Selain tipe dasar di atas, berikut seluruh kelompok tipe data lain yang akan kam
 
 ## 4. Fungsi (`fn`) & Konsep Expression vs Statement
 
-Di Rust, tipe setiap parameter **wajib** ditulis, sedangkan tipe nilai kembalian ditulis setelah panah `->`:
+Fungsi membantu memecah program menjadi bagian kecil yang bisa dipakai ulang. Di Rust, tipe **setiap parameter wajib ditulis** (`a: i32`), dan tipe **nilai kembalian** ditulis setelah panah `->` (`-> i32`).
+
+- **Statement (Pernyataan):** perintah yang melakukan aksi dan diakhiri `;`, **tidak menghasilkan nilai** (misal `let x = 5;`).
+- **Expression (Ekspresi):** potongan kode yang mengevaluasi dan **menghasilkan nilai** serta **tidak diakhiri `;`** (misal `a + b` di baris terakhir fungsi).
 
 ```rust
 fn tambah(a: i32, b: i32) -> i32 {
@@ -249,6 +287,11 @@ fn tambah(a: i32, b: i32) -> i32 {
 
 fn sapa(nama: &str) {
     println!("Halo, {nama}!"); // Tidak punya `->`, berarti mengembalikan `()` (unit/kosong)
+}
+
+fn main() {
+    sapa("Budi");
+    println!("Hasil 5 + 3 = {}", tambah(5, 3));
 }
 ```
 
@@ -267,14 +310,17 @@ flowchart LR
 ## 5. Kontrol Alur (`if/else`, `loop`, `while`, `for`)
 
 ### A. `if` adalah Ekspresi!
-Kondisi `if` tidak perlu tanda kurung `(...)` dan **harus** bertipe `bool`. Karena `if` menghasilkan nilai, ia bisa langsung disimpan ke dalam variabel:
+Kondisi `if` tidak perlu tanda kurung `(...)` dan **wajib** bertipe `bool` (menulis `if 1` atau `if angka` akan ditolak compiler). Karena `if` adalah *expression*, hasilnya bisa langsung disimpan ke variabel — asalkan tipe cabang `if` dan `else` sama:
 ```rust
-let nilai = 85;
-let status = if nilai >= 75 { "Lulus" } else { "Mengulang" };
-println!("Status: {status}");
+fn main() {
+    let nilai = 85;
+    let status = if nilai >= 75 { "Lulus" } else { "Mengulang" };
+    println!("Status: {status}");
+}
 ```
 
 ### B. Tiga Jenis Perulangan
+Perhatikan dua bentuk rentang (*range*) pada `for`: `1..5` (**eksklusif**: `1, 2, 3, 4`) vs `1..=5` (**inklusif**: `1, 2, 3, 4, 5`).
 | Jenis Loop | Kapan Dipakai? | Contoh |
 | :--- | :--- | :--- |
 | **`loop`** | Loop tanpa batas hingga `break` (bisa mengembalikan nilai dari `break`!) | `let x = loop { break 42; };` |
@@ -317,12 +363,14 @@ fn main() {
 
 **Method String yang Paling Sering Dipakai:**
 ```rust
-let teks = "  Belajar Rust itu Asik  ";
-println!("Trim: '{}'", teks.trim());
-println!("Kapital: {}", teks.to_uppercase());
-println!("Ada 'Rust'? {}", teks.contains("Rust"));
-println!("Ganti: {}", teks.replace("Asik", "Keren"));
-println!("Jumlah karakter asli: {}", teks.chars().count());
+fn main() {
+    let teks = "  Belajar Rust itu Asik  ";
+    println!("Trim: '{}'", teks.trim());
+    println!("Kapital: {}", teks.to_uppercase());
+    println!("Ada 'Rust'? {}", teks.contains("Rust"));
+    println!("Ganti: {}", teks.replace("Asik", "Keren"));
+    println!("Jumlah karakter asli: {}", teks.chars().count());
+}
 ```
 
 > [!WARNING]

@@ -3,6 +3,9 @@
 # 🟡 Bab 09: Pattern Matching Lanjutan, Labeled Loop, dan Parsing (`FromStr`)
 
 > [!NOTE]
+> **🔗 Posisi & Keterhubungan Materi:**  
+> Materi kali ini adalah **lanjutan dari [Bab 08](../08-kompilasi-komentar-literal-operator-dan-format/materi.md)** yang memperdalam `match` dari [Bab 02](../02-ownership-borrowing-dan-struct/materi.md) dan parsing teks dari [Bab 07](../07-string-slice-dan-manipulasi-teks/materi.md). Kamu akan menguasai pola `match` lanjutan (`..=`, guard, `@`, `let ... else`) dan trait `FromStr`, yang akan langsung dipakai saat membaca file/CLI di [Bab 10](../10-file-io-cli-dan-testing/materi.md).
+>
 > **Target Belajar Bab Ini:**
 > - Menguasai seluruh fitur pencocokan pola di `match` (`|`, `..=`, guard `if`, `@` binding, destructuring struct/slice).
 > - Menulis alur bersih dengan `while let`, `let ... else`, dan macro `matches!`.
@@ -13,7 +16,11 @@
 
 ## 1. Teknik Pattern Matching Lanjutan di `match`
 
+`match` di Rust bukan sekadar `switch-case` biasa seperti di C atau JavaScript — `match` bisa membongkar isi data (*destructuring*), mencocokkan rentang nilai, memeriksa pola slice/array, dan menambahkan kondisi ekstra sekaligus memastikan semua kemungkinan sudah ditangani.
+
 ### A. Multiple Patterns (`|`) dan Range (`..=`)
+- Tanda **`|`** artinya **"ATAU"** (mencocokkan beberapa pola dalam 1 cabang).
+- Tanda **`..=`** mencocokkan rentang **inklusif** (ujungnya ikut), berlaku untuk angka (`1..=10`) maupun karakter (`'a'..='z'`).
 ```rust
 fn kategori_karakter(c: char) {
     match c {
@@ -23,9 +30,18 @@ fn kategori_karakter(c: char) {
         _ => println!("Simbol lain: {c}"),
     }
 }
+
+fn main() {
+    kategori_karakter('R');
+    kategori_karakter('7');
+    kategori_karakter('!');
+}
 ```
 
 ### B. Destructuring Tuple, Struct, dan Slice
+Dengan *destructuring*, kita bisa langsung mengambil nilai field tertentu di dalam pola `match`, bahkan mencocokkan panjang dan isi awal/akhir sebuah slice (`&[T]`):
+- **`..`** pada struct berarti *"abaikan sisa field lainnya"*.
+- **`[pertama, sisa @ ..]`** pada slice berarti *"ambil elemen pertama, dan ikat seluruh sisa elemennya ke variabel `sisa`"*!
 ```rust
 struct Titik { x: i32, y: i32 }
 
@@ -48,11 +64,18 @@ fn cek_perintah(kata: &[&str]) {
         _ => println!("Perintah tidak dikenal"),
     }
 }
+
+fn main() {
+    cek_posisi(Titik { x: 0, y: 0 });
+    cek_posisi(Titik { x: 5, y: 12 });
+    cek_perintah(&["sapa", "Wisnu"]);
+    cek_perintah(&["jumlah", "1", "2", "3"]);
+}
 ```
 
 ### C. Match Guards (`if`) dan `@` Binding
-- **Match Guard (`if`):** Menambahkan syarat boolean ekstra setelah pola.
-- **`@` Binding:** Menangkap nilai sekaligus mencocokkannya dengan pola atau range.
+- **Match Guard (`if`):** Menambahkan syarat boolean ekstra setelah pola cocok (misal mencocokkan angka genap saja).
+- **`@` Binding:** Saat kamu mencocokkan rentang seperti `200..=299`, nilai angkanya sendiri belum tersimpan ke variabel. Dengan `c @ 200..=299`, nilai tersebut sekaligus **diikat ke variabel `c`** supaya bisa dicetak atau dicek lagi!
 
 ```rust
 fn evaluasi_kode_http(kode: u16) {
@@ -64,20 +87,24 @@ fn evaluasi_kode_http(kode: u16) {
         _ => println!("Kode lain: {kode}"),
     }
 }
+
+fn main() {
+    evaluasi_kode_http(201);
+    evaluasi_kode_http(404);
+    evaluasi_kode_http(503);
+}
 ```
 
 ---
 
 ## 2. `while let`, `let ... else`, dan Macro `matches!`
 
-```rust
-// 1. while let — terus mengulang selama pola cocok (ideal untuk pop() atau next())
-let mut tumpukan = vec![1, 2, 3];
-while let Some(atas) = tumpukan.pop() {
-    println!("Ambil: {atas}");
-}
+Selain `match` dan `if let`, ada tiga alat pattern matching lain yang membuat kode jauh lebih ringkas dan tidak menjorok terlalu dalam (*nested*):
+1. **`while let`**: terus mengulang selama pola cocok (berhenti otomatis saat `None`/`Err`). Sangat pas untuk `.pop()` atau iterator `.next()`.
+2. **`let ... else`**: membongkar pola (`Some(x)` / `Ok(x)`), dan **langsung keluar** (`return` / `break` / `continue` / `panic!`) di blok `else` jika tidak cocok. Kelebihannya: variabel `x` tetap hidup di level fungsi utama sehingga kode bebas *indentation* dalam!
+3. **`matches!(nilai, pola)`**: mengembalikan `true` atau `false` tanpa perlu menulis blok `match` lengkap.
 
-// 2. let ... else — mencegah nested if/match yang terlalu dalam!
+```rust
 fn proses_angka(input: Option<&str>) -> i32 {
     let Some(teks) = input else {
         return 0;
@@ -88,9 +115,21 @@ fn proses_angka(input: Option<&str>) -> i32 {
     angka * 2
 }
 
-// 3. Macro matches! — cek apakah suatu nilai cocok dengan pola -> mengembalikan bool
-let status = Some(200);
-let apakah_ok = matches!(status, Some(200..=299)); // true
+fn main() {
+    // 1. while let — terus mengulang selama pola cocok
+    let mut tumpukan = vec![1, 2, 3];
+    while let Some(atas) = tumpukan.pop() {
+        println!("Ambil: {atas}");
+    }
+
+    // 2. let ... else
+    println!("Hasil: {}", proses_angka(Some("21"))); // 42
+
+    // 3. Macro matches! — cek pola -> bool
+    let status = Some(200);
+    let apakah_ok = matches!(status, Some(200..=299)); // true
+    println!("OK? {apakah_ok}");
+}
 ```
 
 ---
@@ -113,6 +152,11 @@ fn cari_koordinat(matriks: &[[i32; 3]; 3], target: i32) -> Option<(usize, usize)
     }
     None
 }
+
+fn main() {
+    let matriks = [[1, 2, 3], [-1, 9, 5], [4, 7, 8]];
+    println!("Ketemu 7 di: {:?}", cari_koordinat(&matriks, 7)); // Some((2, 1))
+}
 ```
 
 ---
@@ -120,14 +164,25 @@ fn cari_koordinat(matriks: &[[i32; 3]; 3], target: i32) -> Option<(usize, usize)
 ## 4. Parsing di Rust (`.parse()` & Trait `FromStr`)
 
 ### A. Parsing Dasar ke Tipe Standar
+Di Rust, `.parse()` adalah method serbaguna untuk mengubah `&str` menjadi berbagai tipe (`i32`, `f64`, `bool`, IP address, dll.). Karena satu method `.parse()` bisa menghasilkan banyak tipe berbeda, kamu harus memberi tahu target tipenya lewat:
+- **Anotasi tipe variabel:** `let a: i32 = "123".parse().unwrap();`
+- **Turbofish `::<T>`:** `"3.14".parse::<f64>()` (berguna saat langsung di rantai method tanpa variabel perantara).
 ```rust
-let a: i32 = "123".parse().unwrap();
-let b = "3.14".parse::<f64>(); // Menggunakan turbofish ::<T> -> Ok(3.14)
-let c: bool = "true".parse().unwrap();
+fn main() {
+    let a: i32 = "123".parse().unwrap();
+    let b = "3.14".parse::<f64>(); // Menggunakan turbofish ::<T> -> Ok(3.14)
+    let c: bool = "true".parse().unwrap();
+    println!("{a} | {:?} | {c}", b);
+}
 ```
 
 ### B. Membuat Parser Sendiri untuk `struct` / `enum` (`std::str::FromStr`)
-Dengan mengimplementasikan `FromStr`, tipe buatanmu otomatis mendukung `.parse::<TipeKamu>()`:
+Kerennya sistem trait Rust: dengan mengimplementasikan trait **`FromStr`** pada `struct` atau `enum` buatanmu, tipe tersebut otomatis mendapat method **`.parse::<TipeKamu>()`** sama seperti tipe bawaan `i32` atau `f64`!
+
+Perhatikan alur `from_str` di bawah:
+1. `type Err = String;` menentukan tipe error jika format teks tidak valid.
+2. `.split_once(',')` memastikan ada pemisah koma; `.ok_or_else(...)` mengubah `Option` menjadi `Result` agar bisa memakai `?`.
+3. Masing-masing bagian di-`.trim()` lalu di-`.parse::<i32>()`, dan error parsing bawaannya dikonversi ke `String` memakai `.map_err(...)`.
 
 ```rust
 use std::str::FromStr;

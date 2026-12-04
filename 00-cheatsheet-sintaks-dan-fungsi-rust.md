@@ -2,6 +2,10 @@
 
 # 📌 Bab 00: Cheatsheet Lengkap Sintaks & Fungsi Penting Rust
 
+> [!NOTE]
+> **🔗 Posisi & Keterhubungan Materi:**  
+> Bab ini berfungsi sebagai **kamus referensi cepat** untuk mendampingi belajarmu dari [Bab 01 (Dasar & Sintaks)](./01-dasar-dan-sintaks/materi.md) hingga [Bab 46](./46-two-phase-borrows-apit-controlflow-dan-algoritma-slice/materi.md). Jika baru mulai dari nol, buka [Bab 01](./01-dasar-dan-sintaks/materi.md) terlebih dahulu, lalu kembali ke halaman ini kapan saja saat lupa sintaks!
+
 Panduan referensi cepat ini dirancang untuk dibuka kapan saja saat kamu sedang ngoding atau mengerjakan latihan soal. Semua sintaks inti dan method *standard library* Rust dirangkum dengan contoh ringkas yang langsung bisa dicoba.
 
 > [!IMPORTANT]
@@ -166,7 +170,47 @@ fn main() {
 | **Consumers — Pencarian** | `.next()`, `.next_back()`, `.nth()`, `.last()`, `.find()`, `.rfind()`, `.find_map()`, `.position()`, `.rposition()`, `.any()`, `.all()` |
 | **Consumers — Agregasi** | `.collect()`, `.count()`, `.sum()`, `.product()`, `.fold()`, `.rfold()`, `.try_fold()`, `.reduce()`, `.min()`, `.max()`, `.min_by()`, `.max_by()`, `.min_by_key()`, `.max_by_key()`, `.partition()`, `.unzip()`, `.for_each()`, `.try_for_each()` |
 | **Consumers — Perbandingan** | `.eq()`, `.ne()`, `.cmp()`, `.lt()`, `.le()`, `.gt()`, `.ge()` |
-| **Slice Helpers (`&[T]`)** | `.chunks()`, `.chunks_exact()`, `.rchunks()`, `.windows()`, `.split()`, `.splitn()`, `.contains()`, `.sort()`, `.sort_by()`, `.sort_by_key()`, `.sort_unstable()`, `.binary_search()` |
+| **Slice Helpers (`&[T]`)** | `.chunks()`, `.chunks_exact()`, `.rchunks()`, `.windows()`, `.split()`, `.splitn()`, `.contains()`, `.sort()`, `.sort_by()`, `.sort_by_key()`, `.sort_unstable()`, `.binary_search()`, `.partition_point()` |
+
+---
+
+## 5. Peta Cepat Combinator Error & Konversi Tipe Aman
+
+| Kebutuhan | Pola Idiomatis | Rujukan |
+| :--- | :--- | :--- |
+| Teruskan `Err` / `None` ke pemanggil | `nilai?` | [Bab 04](./04-error-handling-generics-dan-trait/materi.md) |
+| Ubah nilai `Some`/`Ok` secara sinkron | `.map(\|x\| ...)` | [Bab 44](./44-combinator-option-result-dan-keamanan-numerik/materi.md) |
+| Rangkai operasi lain yang juga bisa gagal | `.and_then(\|x\| ...)` | [Bab 44](./44-combinator-option-result-dan-keamanan-numerik/materi.md) |
+| Ubah `Option<T>` menjadi `Result<T, E>` | `.ok_or_else(\|\| err)?` | [Bab 09](./09-pattern-matching-lanjutan-dan-parsing/materi.md) |
+| Balik `Option<Result<T, E>>` ⇄ `Result<Option<T>, E>` | `.transpose()?` | [Bab 44](./44-combinator-option-result-dan-keamanan-numerik/materi.md) |
+| Konversi angka aman (hindari potong bit `as`) | `u8::try_from(n)` (bukan `n as u8`) | [Bab 44](./44-combinator-option-result-dan-keamanan-numerik/materi.md) |
+| Terima `&str`, `String`, atau `PathBuf` sekaligus | Parameter `impl AsRef<Path>` / `&str` | [Bab 41](./41-method-resolution-konversi-tipe-dan-api-design/materi.md) |
+
+---
+
+## 6. Matriks Pilihan Smart Pointer & *Interior Mutability*
+
+| Kebutuhan | Pilihan | Kapan Dipakai | Rujukan |
+| :--- | :--- | :--- | :--- |
+| Alokasi Heap tunggal / tipe rekursif (`TreeNode`) | `Box<T>` | Kepemilikan tunggal, ukuran tetap di stack | [Bab 05](./05-lanjutan-lifetime-smart-pointer-async/materi.md) · [Bab 40](./40-klinik-error-compiler-split-borrowing-dan-struktur-rekursif/materi.md) |
+| Banyak pemilik (1 thread, hanya baca) | `Rc<T>` | Berbagi data *immutable* di single-thread | [Bab 05](./05-lanjutan-lifetime-smart-pointer-async/materi.md) |
+| Mutasi `Copy` di balik `&self` (1 thread) | `Cell<T>` | Counter/flag sederhana tanpa risiko panic | [Bab 18](./18-concurrency-lanjutan-dan-async-praktis/materi.md) · [Bab 43](./43-partial-move-interior-mutability-dan-closure-capture/materi.md) |
+| Mutasi tipe besar di balik `&self` (1 thread) | `RefCell<T>` | Cek borrow di runtime (pakai `.try_borrow_mut()` agar aman) | [Bab 05](./05-lanjutan-lifetime-smart-pointer-async/materi.md) · [Bab 43](./43-partial-move-interior-mutability-dan-closure-capture/materi.md) |
+| Berbagi lintas thread (hanya baca / atomic) | `Arc<T>` / `Atomic*` | Berbagi data aman lintas banyak thread | [Bab 05](./05-lanjutan-lifetime-smart-pointer-async/materi.md) · [Bab 18](./18-concurrency-lanjutan-dan-async-praktis/materi.md) |
+| Mutasi aman lintas thread | `Arc<Mutex<T>>` / `Arc<RwLock<T>>` | `Mutex` untuk umum; `RwLock` untuk banyak baca jarang tulis | [Bab 18](./18-concurrency-lanjutan-dan-async-praktis/materi.md) · [Bab 43](./43-partial-move-interior-mutability-dan-closure-capture/materi.md) |
+
+---
+
+## 7. Obat Cepat 6 Error Compiler `rustc` Tersering
+
+| Kode Error | Penyebab Inti | Obat Tercepat | Rujukan |
+| :--- | :--- | :--- | :--- |
+| **`E0382`** | Nilai non-`Copy` sudah pindah lalu dipakai lagi | Pinjam `&`, `.clone()`, atau `std::mem::take` | [Bab 40](./40-klinik-error-compiler-split-borrowing-dan-struktur-rekursif/materi.md) |
+| **`E0507`** | Mencoba memindah nilai keluar dari referensi `&T` | Gunakan `.as_ref()` atau `.as_deref()` | [Bab 40](./40-klinik-error-compiler-split-borrowing-dan-struktur-rekursif/materi.md) |
+| **`E0502`** | Ada `&` dan `&mut` hidup bersamaan | Perpendek scope `&` atau pisahkan field (*Split Borrowing*) | [Bab 40](./40-klinik-error-compiler-split-borrowing-dan-struktur-rekursif/materi.md) |
+| **`E0597` / `E0716`** | Nilai sementara keburu di-drop saat masih dipinjam | Simpan ke variabel `let` dulu atau kembalikan `String`/`Vec` | [Bab 40](./40-klinik-error-compiler-split-borrowing-dan-struktur-rekursif/materi.md) |
+| **`E0308`** | Cabang `if`/`match` beda tipe atau `&String` vs `&str` | Samakan tipe hasil atau pakai `.as_str()` | [Bab 40](./40-klinik-error-compiler-split-borrowing-dan-struktur-rekursif/materi.md) |
+| **`E0277`** | Trait bound belum terpenuhi (misal `Debug`, `Send`, `Display`) | Tambah `#[derive(...)]` atau ganti `Rc` ➔ `Arc` | [Bab 40](./40-klinik-error-compiler-split-borrowing-dan-struktur-rekursif/materi.md) |
 
 ---
 

@@ -3,6 +3,9 @@
 # 🟡 Bab 11: Cargo, Macro (`macro_rules!`), dan Ekosistem Crates
 
 > [!NOTE]
+> **🔗 Posisi & Keterhubungan Materi:**  
+> Materi kali ini **melanjutkan [Bab 10 (File I/O, CLI & Unit Testing)](../10-file-io-cli-dan-testing/materi.md)**. Setelah belajar membuat program CLI dan test lokal, sekarang kita membedah cara **Cargo** mengelola proyek, workspace, dependensi crate eksternal, serta dasar metaprogramming **`macro_rules!`**—sebelum menguji kemampuanmu di [Bab 12 (Bank Soal Komprehensif)](../12-bank-soal-komprehensif/level-1-mudah.md).
+>
 > **Target Belajar Bab Ini:**
 > - Menguasai pengelolaan proyek Rust dengan **Cargo**, `Cargo.toml`, dan Workspace.
 > - Memahami cara kerja **Macro** (`!`) dan membedakannya dengan fungsi biasa.
@@ -26,6 +29,10 @@ proyek_saya/
 ```
 
 ### B. Contoh Isi `Cargo.toml`
+`Cargo.toml` adalah pusat kendali proyek Rust: menentukan nama, versi, edisi Rust (`2021` atau `2024`), serta daftar library luar (*crates*) yang dibutuhkan.
+- **`[dependencies]`**: library yang dipakai aplikasi utama.
+- **`[dev-dependencies]`**: library yang **hanya** ikut dikompilasi saat `cargo test` (tidak masuk ke binary rilis).
+- **`features = ["derive"]`**: mengaktifkan fitur opsional dari sebuah crate agar tidak mengompilasi kode yang tidak dipakai.
 ```toml
 [package]
 name = "aplikasi_toko"
@@ -67,9 +74,16 @@ resolver = "2"
 
 ## 2. Macro di Rust (`!`)
 
-Fungsi biasa di Rust memiliki jumlah parameter tetap dan dievaluasi saat *runtime*. **Macro** bekerja pada *waktu kompilasi* (*metaprogramming*): ia menerima potongan sintaks kode dan mengekspansinya menjadi kode Rust valid sebelum dicek compiler!
+Fungsi biasa di Rust memiliki jumlah parameter tetap, tipe parameter yang ketat, dan dievaluasi saat *runtime*. **Macro** bekerja jauh lebih awal, yaitu pada **waktu kompilasi** (*metaprogramming*): macro menerima potongan sintaks kode (*token*) lalu mengekspansinya menjadi kode Rust valid sebelum diperiksa oleh *Type Checker* dan *Borrow Checker*!
+
+Inilah alasan `println!("a={} b={}", 1, "x")` bisa menerima jumlah dan tipe argumen yang berubah-ubah, sementara fungsi biasa tidak bisa.
 
 ### A. Macro Bawaan yang Paling Berguna
+- **`vec![...]`**: membuat `Vec` dengan jumlah elemen bebas.
+- **`dbg!(ekspresi)`**: mencetak nama file, nomor baris, teks ekspresi, dan nilainya ke `stderr` **lalu mengembalikan nilainya** — artinya bisa disisipkan di tengah ekspresi tanpa mengubah alur program!
+- **`matches!(nilai, pola)`**: mengecek apakah nilai cocok dengan pola dan mengembalikan `bool`.
+- **`todo!()`**: penanda sementara saat ngoding (lolos compile dengan tipe apa pun, akan *panic* jika benar-benar dieksekusi).
+- **`include_str!("file.txt")`**: membaca isi file teks **saat kompilasi** dan menanamnya langsung ke dalam binary `.exe`!
 ```rust
 fn main() {
     let v = vec![1, 2, 3];                // Membuat Vec dengan jumlah elemen bebas
@@ -83,9 +97,13 @@ fn main() {
 ```
 
 ### B. Membuat Macro Sendiri dengan `macro_rules!`
-`macro_rules!` mencocokkan pola sintaks mirip `match`:
+`macro_rules!` bekerja mirip `match`, tetapi yang dicocokkan adalah **pola sintaks kode** bukan nilai data.
 
-**Fragment Specifiers:**
+Perhatikan contoh `hashmap!` di bawah:
+- Pola `$( $kunci:expr => $nilai:expr ),* $(,)?` artinya: tangkap pasangan `kunci => nilai` sebanyak 0 kali atau lebih yang dipisah koma `,`, dan izinkan koma penutup opsional `$(,)?` di akhir!
+- Kurung kurawal ganda `{{ ... }}` diperlukan karena bagian luar adalah tubuh lengan macro, sedangkan bagian dalam `{ ... }` membuat satu blok ekspresi yang mengembalikan nilai `map`.
+
+**Fragment Specifiers (Jenis Potongan Kode):**
 - `$x:expr` -> ekspresi (`1 + 2`, `"halo"`)
 - `$i:ident` -> nama variabel / fungsi / struct
 - `$t:ty` -> tipe data (`i32`, `String`)
