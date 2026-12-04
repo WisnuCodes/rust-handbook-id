@@ -1,0 +1,11 @@
+# Build & compiler artifacts
+target/
+**/*.rs.bk
+*.exe
+*.pdb
+
+# Editor & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
