@@ -34,6 +34,21 @@ Panduan referensi cepat ini dirancang untuk dibuka kapan saja saat kamu sedang n
 | **Koleksi Dinamis** | `let v = vec![1, 2, 3];` | `Vec<T>` untuk daftar dinamis di Heap |
 | **Key-Value** | `HashMap<K, V>` / `BTreeMap<K, V>` | `HashMap` cepat O(1), `BTreeMap` otomatis terurut |
 
+### Daftar Lengkap Tipe Data di Rust
+| Kelompok | Daftar Tipe | Keterangan Singkat |
+| :--- | :--- | :--- |
+| **Integer Bertanda** | `i8`, `i16`, `i32` *(default)*, `i64`, `i128`, `isize` | Bilangan bulat negatif & positif |
+| **Integer Tak Bertanda** | `u8`, `u16`, `u32`, `u64`, `u128`, `usize` | Bilangan bulat `>= 0` (`usize` untuk indeks & `.len()`) |
+| **Desimal (Float)** | `f32`, `f64` *(default)* | Bilangan desimal standar IEEE-754 |
+| **Logika & Karakter** | `bool`, `char`, `()` *(unit)* | `true`/`false`, 1 huruf Unicode (4 byte), nilai kosong 0 byte |
+| **Compound** | `(A, B)` *(Tuple)*, `[T; N]` *(Array)*, `&[T]` *(Slice)* | Gabungan tipe beda, daftar panjang tetap, irisan referensi |
+| **Teks** | `&str`, `String` | String slice pinjaman vs string dinamis milik sendiri di Heap |
+| **Koleksi Standar** | `Vec<T>`, `VecDeque<T>`, `HashMap<K, V>`, `BTreeMap<K, V>`, `HashSet<T>`, `BTreeSet<T>`, `BinaryHeap<T>` | Seluruh koleksi dinamis di `std::collections` |
+| **Kustom & Error** | `struct`, `enum`, `Option<T>`, `Result<T, E>` | Struktur data buatan sendiri & penanganan kondisi kosong/gagal |
+| **Pointer & Khusus** | `&T`, `&mut T`, `Box<T>`, `Rc<T>`, `Arc<T>`, `RefCell<T>`, `Mutex<T>`, `Cow<'a, B>`, `fn()`, `*const T`, `!` | Referensi, Smart Pointers, Function/Raw Pointer, & Never Type |
+
+*(Penjelasan rentang angka, ukuran byte, casting `as`, dan contoh tiap tipe dibahas tuntas di [Bab 01](./01-dasar-dan-sintaks/materi.md#3-semua-tipe-data-di-rust-penjelasan-lengkap--detail).)*
+
 ---
 
 ## 2. Contoh Cepat Fungsi Pengolahan Data & Iterator

@@ -73,12 +73,12 @@ flowchart LR
 | Proses Kompilasi (`rustc` & `cargo`) | [Bab 08](./08-kompilasi-komentar-literal-operator-dan-format/materi.md#1-proses-kompilasi-di-rust-rustc--cargo) |
 | Komentar Kode (`//`, `/* */`, `///`, `//!`) | [Bab 08](./08-kompilasi-komentar-literal-operator-dan-format/materi.md#2-komentar-kode) |
 | Literal Angka (`0xff`, `0b`, `0o`, `b'A'`) & String (`r#"..."#`) | [Bab 08](./08-kompilasi-komentar-literal-operator-dan-format/materi.md#3-literal-angka-karakter--string) |
-| Variabel (`let`, `let mut`, shadowing) & Tipe Data | [Bab 01](./01-dasar-dan-sintaks/materi.md#2-variabel-let-mut-const-dan-shadowing) |
+| Variabel (`let`, `let mut`, shadowing) & Semua Tipe Data | [Bab 01 — Variabel](./01-dasar-dan-sintaks/materi.md#2-variabel-let-mut-const-dan-shadowing) & [Semua Tipe Data](./01-dasar-dan-sintaks/materi.md#3-semua-tipe-data-di-rust-penjelasan-lengkap--detail) |
 | Konstanta (`const` & `static`) | [Bab 08](./08-kompilasi-komentar-literal-operator-dan-format/materi.md#4-konstanta-const-vs-static) |
 | Operator Aritmatika, Relasional, Logika & Bitwise | [Bab 08](./08-kompilasi-komentar-literal-operator-dan-format/materi.md#5-semua-operator-di-rust) |
 | Format Specifier (`{}`, `{:?}`, `{:b}`, `{:x}`, `{:.2}`, `{:>10}`) | [Bab 08](./08-kompilasi-komentar-literal-operator-dan-format/materi.md#6-format-specifier-lengkap-println--format) |
 | Kontrol Alur (`if`, `loop`, `while`, `for`) & Labeled Loop | [Bab 01](./01-dasar-dan-sintaks/materi.md#5-kontrol-alur-ifelse-loop-while-for) & [Bab 09](./09-pattern-matching-lanjutan-dan-parsing/materi.md#3-labeled-loop-outer-loop) |
-| Array, Tuple, & Fungsi (`fn`) | [Bab 01](./01-dasar-dan-sintaks/materi.md#3-tipe-data-dasar) |
+| Array, Tuple, Slice, & Fungsi (`fn`) | [Bab 01 — Tipe Compound](./01-dasar-dan-sintaks/materi.md#b-tipe-compound-gabungan-beberapa-nilai) & [Fungsi](./01-dasar-dan-sintaks/materi.md#4-fungsi-fn--konsep-expression-vs-statement) |
 | Ownership, Borrowing (`&` / `&mut`), & Slice | [Bab 02](./02-ownership-borrowing-dan-struct/materi.md) |
 | `struct`, `impl`, `enum`, & `match` | [Bab 02](./02-ownership-borrowing-dan-struct/materi.md#3-struct-dan-method-impl) & [Bab 09](./09-pattern-matching-lanjutan-dan-parsing/materi.md) |
 | Manipulasi String (`&str`, `String`, UTF-8, `split_once`) | [Bab 07](./07-string-slice-dan-manipulasi-teks/materi.md) |
